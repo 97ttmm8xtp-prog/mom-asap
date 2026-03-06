@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Asap MOM.MY — Meeting Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Syne+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:      #f8f7f4;
+  --surface: #ffffff;
+  --border:  #e2ddd6;
+  --ink:     #1a1916;
+  --muted:   #9a9488;
+  --accent:  #d4522a;
+  --blue:    #2a5298;
+  --green:   #2d6a4f;
+  --warn:    #b5451b;
+  --gold:    #c9a84c;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Syne',sans-serif;min-height:100vh;font-size:14px}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;background:var(--ink);height:54px;position:sticky;top:0;z-index:300}
+.logo{display:flex;align-items:center;gap:0.6rem;cursor:pointer}
+.logo-text{font-size:1.1rem;font-weight:800;color:#fff;letter-spacing:-0.02em}
+.logo-dot{color:var(--accent)}
+.logo-sub{font-family:'Syne Mono',monospace;font-size:0.58rem;color:rgba(255,255,255,0.3);letter-spacing:0.15em;text-transform:uppercase;border-left:1px solid rgba(255,255,255,0.12);padding-left:0.6rem}
+.nav-links{display:flex;gap:0.3rem;align-items:center}
+.nav-btn{font-family:'Syne Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.45);background:transparent;border:1px solid transparent;padding:0.35rem 0.8rem;cursor:pointer;transition:all 0.15s;border-radius:3px}
+.nav-btn:hover,.nav-btn.active{color:#fff;border-color:rgba(255,255,255,0.25);background:rgba(255,255,255,0.06)}
+.nav-btn.active{color:var(--accent);border-color:var(--accent)}
+
+/* PAGES */
+.page{display:none;min-height:calc(100vh - 54px)}
+.page.active{display:flex}
+
+/* ── PAGE: GENERATE ── */
+#page-generate{flex-direction:row}
+.left-panel{width:380px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.panel-head{padding:1.2rem 1.8rem 0.8rem;border-bottom:1px solid var(--border)}
+.panel-label{font-family:'Syne Mono',monospace;font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)}
+.form-scroll{padding:1.2rem 1.8rem;display:flex;flex-direction:column;gap:1rem;flex:1;overflow-y:auto}
+.field{display:flex;flex-direction:column;gap:0.35rem}
+.field label{font-family:'Syne Mono',monospace;font-size:0.58rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea{background:var(--bg);border:1px solid var(--border);padding:0.6rem 0.75rem;font-family:'Syne',sans-serif;font-size:0.83rem;color:var(--ink);outline:none;transition:border-color 0.15s;border-radius:4px;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink);background:#fff}
+.field textarea{resize:vertical;min-height:180px;font-family:'Syne Mono',monospace;font-size:0.72rem;line-height:1.7}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem}
+
+/* TAG INPUT */
+.tag-wrap{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.35rem 0.55rem;min-height:38px;display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center;cursor:text;transition:border-color 0.15s}
+.tag-wrap:focus-within{border-color:var(--ink);background:#fff}
+.tag{background:var(--ink);color:#fff;font-family:'Syne Mono',monospace;font-size:0.62rem;padding:0.12rem 0.45rem;border-radius:2px;display:flex;align-items:center;gap:0.25rem;animation:pop 0.12s ease}
+@keyframes pop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
+.tag-x{cursor:pointer;opacity:0.5;font-size:0.75rem;transition:opacity 0.1s}
+.tag-x:hover{opacity:1}
+.tag-input-inner{border:none;background:transparent;outline:none;font-family:'Syne Mono',monospace;font-size:0.7rem;min-width:80px;flex:1;color:var(--ink)}
+
+/* EMAIL TO field */
+.email-row{display:flex;gap:0.4rem;align-items:flex-start}
+.email-row input{flex:1}
+.email-add-btn{padding:0.6rem 0.7rem;background:var(--ink);color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.75rem;flex-shrink:0;transition:background 0.15s;height:38px}
+.email-add-btn:hover{background:var(--accent)}
+
+/* SEND MODE */
+.send-mode-wrap{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:.6rem .8rem;display:flex;flex-direction:column;gap:.5rem}
+.send-mode-title{font-family:'Syne Mono',monospace;font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.send-mode-opts{display:flex;gap:.4rem;flex-wrap:wrap}
+.smode-btn{font-family:'Syne Mono',monospace;font-size:.58rem;padding:.28rem .65rem;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:3px;cursor:pointer;transition:all .15s}
+.smode-btn.active{border-color:var(--green);background:#f0faf4;color:var(--green)}
+.send-member-list{display:flex;flex-direction:column;gap:.25rem;max-height:120px;overflow-y:auto}
+.sm-item{display:flex;align-items:center;gap:.4rem;font-size:.78rem;padding:.2rem 0;border-bottom:1px dashed var(--border)}
+.sm-item:last-child{border-bottom:none}
+.sm-item input[type=checkbox]{accent-color:var(--blue);width:13px;height:13px}
+
+.gen-btn{margin:0 1.8rem 1.5rem;background:var(--accent);color:#fff;border:none;padding:0.8rem;font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:700;cursor:pointer;border-radius:4px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:0.5rem}
+.gen-btn:hover{background:var(--ink);transform:translateY(-1px)}
+.gen-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+
+/* RIGHT OUTPUT */
+.right-panel{flex:1;overflow-y:auto;background:var(--bg)}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:0.8rem;opacity:0.25}
+.empty-icon{font-size:2.5rem}
+.empty-label{font-family:'Syne Mono',monospace;font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;text-align:center}
+.loading-state{display:none;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:1.5rem}
+.loading-state.on{display:flex}
+.dots{display:flex;gap:0.35rem}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.1s infinite ease}
+.dot:nth-child(2){animation-delay:0.18s;background:var(--blue)}
+.dot:nth-child(3){animation-delay:0.36s;background:var(--gold)}
+@keyframes pulse{0%,80%,100%{transform:scale(0.5);opacity:0.3}40%{transform:scale(1);opacity:1}}
+.load-steps{display:flex;flex-direction:column;gap:0.35rem}
+.lstep{font-family:'Syne Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--muted);opacity:0.3;display:flex;align-items:center;gap:0.5rem;transition:opacity 0.25s}
+.lstep.on{opacity:1;color:var(--ink)}
+.lstep.done{opacity:0.45}
+.lstep-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+#results{display:none;padding:2rem 2.5rem}
+#results.on{display:block}
+
+/* SCORE BAR — Work Resolved */
+.score-bar{display:flex;align-items:center;gap:1.5rem;background:var(--ink);color:#fff;padding:1rem 1.5rem;border-radius:6px;margin-bottom:0.8rem}
+.score-num{font-size:2rem;font-weight:800;color:var(--gold);flex-shrink:0;line-height:1}
+.score-meta{flex:1}
+.score-lbl{font-family:'Syne Mono',monospace;font-size:0.58rem;letter-spacing:0.16em;text-transform:uppercase;opacity:0.5;margin-bottom:0.3rem}
+.score-track{height:3px;background:rgba(255,255,255,0.12);border-radius:2px;overflow:hidden;margin-bottom:0.35rem}
+.score-fill{height:100%;background:var(--gold);border-radius:2px;width:0%;transition:width 1.2s ease}
+.score-detail{font-family:'Syne Mono',monospace;font-size:0.58rem;opacity:0.4}
+
+/* CONFIDENCE BADGE */
+.confidence-bar{display:flex;align-items:center;gap:0.9rem;padding:0.7rem 1.1rem;border-radius:6px;margin-bottom:0.8rem;border:1px solid var(--border);background:var(--surface)}
+.conf-label{font-family:'Syne Mono',monospace;font-size:0.58rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);flex-shrink:0}
+.conf-badge{font-family:'Syne Mono',monospace;font-size:0.64rem;font-weight:700;padding:0.18rem 0.6rem;border-radius:3px;letter-spacing:0.08em;text-transform:uppercase;flex-shrink:0}
+.conf-badge.high{background:#ecfdf5;color:#166534;border:1px solid #bbf7d0}
+.conf-badge.medium{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.conf-badge.low{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.conf-track-wrap{flex:1;display:flex;flex-direction:column;gap:0.25rem}
+.conf-track{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.conf-fill{height:100%;border-radius:2px;transition:width 1s ease;width:0%}
+.conf-fill.high{background:#16a34a}
+.conf-fill.medium{background:#d97706}
+.conf-fill.low{background:#dc2626}
+.conf-score-num{font-family:'Syne Mono',monospace;font-size:0.56rem;color:var(--muted)}
+
+/* WARNINGS BANNER */
+.warnings-banner{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:0.8rem 1.1rem;margin-bottom:0.8rem}
+.warnings-title{font-family:'Syne Mono',monospace;font-size:0.56rem;letter-spacing:0.14em;text-transform:uppercase;color:#92400e;margin-bottom:0.5rem}
+.warning-item{font-size:0.78rem;color:#92400e;padding:0.2rem 0;display:flex;gap:0.4rem;align-items:flex-start}
+.warning-item::before{content:"⚠";font-size:0.7rem;flex-shrink:0;margin-top:1px}
+
+/* PENDING BANNER */
+.pending-banner{background:#fff8f0;border:1px solid #f0d9c0;border-radius:6px;padding:0.9rem 1.1rem;margin-bottom:1.2rem}
+.pending-title{font-family:'Syne Mono',monospace;font-size:0.58rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--warn);margin-bottom:0.6rem;display:flex;align-items:center;gap:0.4rem}
+.pending-item{display:flex;align-items:flex-start;gap:0.5rem;padding:0.35rem 0;border-bottom:1px dashed rgba(0,0,0,0.07);font-size:0.8rem}
+.pending-item:last-child{border-bottom:none}
+.overdue-badge{font-family:'Syne Mono',monospace;font-size:0.52rem;background:var(--warn);color:#fff;padding:0.1rem 0.3rem;border-radius:2px;flex-shrink:0;margin-top:2px;text-transform:uppercase}
+
+/* SECTION CARDS */
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:6px;margin-bottom:0.8rem;overflow:hidden}
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding:0.7rem 1.1rem;cursor:pointer;user-select:none;transition:background 0.15s}
+.sec-head:hover{background:var(--bg)}
+.sec-head-left{display:flex;align-items:center;gap:0.5rem}
+.sec-icon{font-size:0.85rem}
+.sec-title{font-family:'Syne Mono',monospace;font-size:0.6rem;letter-spacing:0.14em;text-transform:uppercase}
+.sec-count{font-family:'Syne Mono',monospace;font-size:0.55rem;background:var(--ink);color:#fff;padding:0.08rem 0.38rem;border-radius:10px}
+.sec-chev{font-size:0.65rem;color:var(--muted);transition:transform 0.2s}
+.sec-head.open .sec-chev{transform:rotate(180deg)}
+.sec-body{display:none;padding:0.9rem 1.1rem;border-top:1px solid var(--border)}
+.sec-body.open{display:block}
+
+/* SUMMARY */
+.sum-list{list-style:none;display:flex;flex-direction:column;gap:0.5rem}
+.sum-item{display:flex;gap:0.7rem;align-items:flex-start;padding-bottom:0.5rem;border-bottom:1px dashed var(--border);font-size:0.85rem;line-height:1.6}
+.sum-item:last-child{border-bottom:none;padding-bottom:0}
+.sum-num{font-family:'Syne Mono',monospace;font-size:0.58rem;color:var(--muted);padding-top:3px;width:18px;flex-shrink:0}
+
+/* DECISIONS */
+.dec-item{display:flex;align-items:flex-start;gap:0.7rem;padding:0.6rem 0;border-bottom:1px solid var(--border)}
+.dec-item:last-child{border-bottom:none;padding-bottom:0}
+.dec-idx{font-family:'Syne Mono',monospace;font-size:0.58rem;color:#fff;background:var(--blue);width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:3px;margin-top:1px}
+.dec-text{font-size:0.85rem;line-height:1.55;flex:1}
+.dec-spk{font-family:'Syne Mono',monospace;font-size:0.56rem;color:var(--muted);border:1px solid var(--border);padding:0.08rem 0.35rem;border-radius:2px;flex-shrink:0;margin-top:2px}
+
+/* ACTION TABLE */
+.act-tbl{width:100%;border-collapse:collapse;font-size:0.8rem}
+.act-tbl th{font-family:'Syne Mono',monospace;font-size:0.56rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:0.4rem 0.55rem;border-bottom:1px solid var(--border);text-align:left;background:var(--bg)}
+.act-tbl td{padding:0.55rem 0.55rem;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.4}
+.act-tbl tr:last-child td{border-bottom:none}
+.act-tbl tr:hover td{background:var(--bg)}
+.owner-tag{font-family:'Syne Mono',monospace;font-size:0.6rem;background:var(--blue);color:#fff;padding:0.12rem 0.4rem;border-radius:3px;white-space:nowrap}
+.owner-tag.none{background:var(--muted)}
+.due-tag{font-family:'Syne Mono',monospace;font-size:0.6rem;border:1px solid var(--blue);color:var(--blue);padding:0.12rem 0.4rem;border-radius:3px;white-space:nowrap}
+.due-tag.tbd{color:var(--muted);border-color:var(--border)}
+.status-tag{font-family:'Syne Mono',monospace;font-size:0.56rem;padding:0.1rem 0.38rem;border-radius:3px;white-space:nowrap}
+.status-tag.pending{background:#f0f4ff;color:var(--blue)}
+.status-tag.resolved{background:#f0faf4;color:var(--green)}
+.cal-btn{font-family:'Syne Mono',monospace;font-size:0.56rem;color:var(--accent);border:1px solid var(--accent);padding:0.1rem 0.38rem;border-radius:3px;text-decoration:none;white-space:nowrap;transition:all 0.15s;display:inline-block}
+.cal-btn:hover{background:var(--accent);color:#fff}
+.resolve-btn{font-family:'Syne Mono',monospace;font-size:0.54rem;color:var(--green);border:1px solid var(--green);padding:0.1rem 0.38rem;border-radius:3px;cursor:pointer;background:transparent;transition:all 0.15s;white-space:nowrap}
+.resolve-btn:hover{background:var(--green);color:#fff}
+.resolve-btn.done{background:var(--green);color:#fff;opacity:0.6;cursor:default}
+
+/* RISKS */
+.risk-item{display:flex;gap:0.6rem;align-items:flex-start;padding:0.55rem 0.8rem;margin-bottom:0.45rem;background:#fff8f0;border-left:3px solid var(--warn);border-radius:0 4px 4px 0;font-size:0.82rem;line-height:1.5}
+.risk-badge{font-family:'Syne Mono',monospace;font-size:0.52rem;background:var(--warn);color:#fff;padding:0.12rem 0.35rem;border-radius:2px;flex-shrink:0;margin-top:2px;text-transform:uppercase;letter-spacing:0.07em}
+
+/* EMAIL RESULT */
+.email-result{display:flex;align-items:center;gap:0.6rem;padding:0.7rem 1rem;border-radius:4px;margin-bottom:1rem;font-family:'Syne Mono',monospace;font-size:0.62rem;letter-spacing:0.08em}
+.email-result.ok{background:#f0faf4;border:1px solid #b7dfc9;color:var(--green)}
+.email-result.err{background:#fff0f0;border:1px solid #f0b7b7;color:var(--warn)}
+.email-result.skip{background:var(--bg);border:1px solid var(--border);color:var(--muted)}
+
+/* EXPORT ROW */
+.export-row{display:flex;gap:0.5rem;margin-top:0.8rem;flex-wrap:wrap}
+.exp-btn{flex:1;min-width:80px;padding:0.6rem;font-family:'Syne Mono',monospace;font-size:0.6rem;letter-spacing:0.09em;text-transform:uppercase;cursor:pointer;border-radius:4px;transition:all 0.15s;border:1px solid var(--border);background:var(--surface);color:var(--ink)}
+.exp-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.exp-btn:disabled{opacity:0.5;cursor:not-allowed}
+.exp-btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.exp-btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.exp-btn.email-btn{border-color:var(--blue);color:var(--blue)}
+.exp-btn.email-btn:hover{background:var(--blue);color:#fff}
+
+/* ── PAGE: MEMBERS ── */
+#page-members{flex-direction:column;padding:2rem 2.5rem;max-width:960px;margin:0 auto;width:100%}
+.page-title{font-size:1.3rem;font-weight:800;margin-bottom:0.3rem;letter-spacing:-0.02em}
+.page-sub{font-family:'Syne Mono',monospace;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:1.8rem}
+.member-form{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.2rem 1.5rem;margin-bottom:1.5rem}
+.member-form-title{font-family:'Syne Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
+.member-form-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;gap:0.7rem;align-items:end}
+.member-form-grid .field input{height:38px}
+.add-member-btn{height:38px;padding:0 1rem;background:var(--accent);color:#fff;border:none;border-radius:4px;font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:700;cursor:pointer;transition:background 0.15s;white-space:nowrap}
+.add-member-btn:hover{background:var(--ink)}
+.members-table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.members-tbl{width:100%;border-collapse:collapse;font-size:0.83rem}
+.members-tbl th{font-family:'Syne Mono',monospace;font-size:0.56rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);padding:0.7rem 1rem;border-bottom:1px solid var(--border);text-align:left;background:var(--bg)}
+.members-tbl td{padding:0.65rem 1rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.members-tbl tr:last-child td{border-bottom:none}
+.members-tbl tr:hover td{background:var(--bg)}
+.del-btn{font-family:'Syne Mono',monospace;font-size:0.58rem;color:var(--warn);border:1px solid var(--warn);padding:0.1rem 0.4rem;border-radius:3px;cursor:pointer;background:transparent;transition:all 0.15s}
+.del-btn:hover{background:var(--warn);color:#fff}
+.empty-members{padding:2.5rem;text-align:center;font-family:'Syne Mono',monospace;font-size:0.62rem;color:var(--muted);letter-spacing:0.1em}
+
+/* ── PAGE: GROUPS ── */
+#page-groups{flex-direction:column;padding:2rem 2.5rem;max-width:900px;margin:0 auto;width:100%}
+.group-form{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.2rem 1.5rem;margin-bottom:1.5rem}
+.group-form-title{font-family:'Syne Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
+.group-form-row{display:grid;grid-template-columns:1fr 1.5fr auto;gap:0.7rem;align-items:end}
+.group-form-row .field input{height:38px}
+.add-group-btn{height:38px;padding:0 1rem;background:var(--accent);color:#fff;border:none;border-radius:4px;font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:700;cursor:pointer;transition:background 0.15s;white-space:nowrap}
+.add-group-btn:hover{background:var(--ink)}
+.groups-list{display:flex;flex-direction:column;gap:0.8rem}
+.group-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1rem 1.2rem}
+.group-card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.7rem}
+.group-name{font-size:0.95rem;font-weight:700}
+.group-desc{font-family:'Syne Mono',monospace;font-size:0.58rem;color:var(--muted);margin-top:0.2rem}
+.group-members{display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.8rem;min-height:24px}
+.group-member-chip{font-family:'Syne Mono',monospace;font-size:0.6rem;background:var(--ink);color:#fff;padding:0.15rem 0.5rem;border-radius:3px;display:flex;align-items:center;gap:0.3rem}
+.chip-remove{cursor:pointer;opacity:0.5;transition:opacity 0.1s}
+.chip-remove:hover{opacity:1}
+.group-add-member{display:flex;gap:0.5rem;align-items:center}
+.group-add-member select{flex:1;background:var(--bg);border:1px solid var(--border);padding:0.4rem 0.6rem;font-family:'Syne Mono',monospace;font-size:0.62rem;color:var(--ink);outline:none;border-radius:3px}
+.group-add-member button{padding:0.4rem 0.8rem;background:var(--blue);color:#fff;border:none;border-radius:3px;font-family:'Syne Mono',monospace;font-size:0.6rem;cursor:pointer;transition:background 0.15s}
+.group-add-member button:hover{background:var(--ink)}
+.groups-empty{padding:2.5rem;text-align:center;font-family:'Syne Mono',monospace;font-size:0.62rem;color:var(--muted);letter-spacing:0.1em;background:var(--surface);border:1px solid var(--border);border-radius:6px}
+
+/* ── PAGE: HISTORY ── */
+#page-history{flex-direction:column;padding:2rem 2.5rem;max-width:900px;margin:0 auto;width:100%}
+.hist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.8rem;margin-top:1rem}
+.hist-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1rem 1.1rem;cursor:pointer;transition:all 0.15s}
+.hist-card:hover{border-color:var(--ink);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.06)}
+.hist-card-title{font-size:0.9rem;font-weight:700;margin-bottom:0.3rem}
+.hist-card-meta{font-family:'Syne Mono',monospace;font-size:0.58rem;color:var(--muted);display:flex;gap:0.8rem;margin-bottom:0.5rem;flex-wrap:wrap}
+.hist-card-stats{display:flex;gap:0.4rem;flex-wrap:wrap}
+.hist-stat{font-family:'Syne Mono',monospace;font-size:0.56rem;padding:0.1rem 0.4rem;border-radius:3px;border:1px solid var(--border);color:var(--muted)}
+.hist-conf{font-family:'Syne Mono',monospace;font-size:0.54rem;padding:0.1rem 0.4rem;border-radius:3px}
+.hist-conf.high{background:#ecfdf5;color:#166534;border:1px solid #bbf7d0}
+.hist-conf.medium{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.hist-conf.low{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.hist-empty{text-align:center;font-family:'Syne Mono',monospace;font-size:0.62rem;color:var(--muted);padding:3rem;letter-spacing:0.1em}
+.hist-actions{display:flex;gap:0.5rem;margin-top:1rem}
+.hist-clear-btn{font-family:'Syne Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.5rem 1rem;border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:4px;cursor:pointer;transition:all 0.15s}
+.hist-clear-btn:hover{border-color:var(--warn);color:var(--warn)}
+
+/* ── PAGE: SETTINGS ── */
+#page-settings{flex-direction:column;padding:2rem 2.5rem;max-width:600px;margin:0 auto;width:100%}
+.settings-section{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.2rem 1.5rem;margin-bottom:1rem}
+.settings-title{font-family:'Syne Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
+.save-settings-btn{margin-top:0.5rem;padding:0.65rem 1.5rem;background:var(--ink);color:#fff;border:none;border-radius:4px;font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;transition:background 0.15s}
+.save-settings-btn:hover{background:var(--accent)}
+.smtp-note{font-family:'Syne Mono',monospace;font-size:0.6rem;color:var(--muted);margin-top:0.8rem;line-height:1.6;padding:0.7rem 0.9rem;background:var(--bg);border-radius:4px;border:1px solid var(--border)}
+.settings-saved{font-family:'Syne Mono',monospace;font-size:0.6rem;color:var(--green);margin-top:0.5rem;display:none}
+.settings-saved.on{display:block}
+.test-smtp-btn{margin-top:0.7rem;padding:0.5rem 1.2rem;background:var(--blue);color:#fff;border:none;border-radius:4px;font-family:'Syne Mono',monospace;font-size:0.6rem;letter-spacing:0.08em;cursor:pointer;transition:background 0.15s}
+.test-smtp-btn:hover{background:var(--ink)}
+.smtp-test-result{font-family:'Syne Mono',monospace;font-size:0.6rem;margin-top:0.5rem;padding:0.5rem 0.8rem;border-radius:4px;display:none}
+.smtp-test-result.ok{background:#f0faf4;color:var(--green);border:1px solid #b7dfc9;display:block}
+.smtp-test-result.err{background:#fff0f0;color:var(--warn);border:1px solid #f0b7b7;display:block}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--ink);color:#fff;font-family:'Syne Mono',monospace;font-size:0.65rem;letter-spacing:0.08em;padding:0.65rem 1.1rem;border-radius:5px;z-index:999;opacity:0;transform:translateY(8px);transition:all 0.2s;pointer-events:none}
+.toast.on{opacity:1;transform:translateY(0)}
+.toast.ok{border-left:3px solid var(--green)}
+.toast.err{border-left:3px solid var(--warn)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+@media(max-width:780px){
+  #page-generate{flex-direction:column}
+  .left-panel{width:100%;border-right:none;border-bottom:1px solid var(--border)}
+  .member-form-grid{grid-template-columns:1fr 1fr}
+  .group-form-row{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="switchPage('generate')">
+    <span class="logo-text">Asap MOM<span class="logo-dot">.</span>MY</span>
+    <span class="logo-sub">Meeting Intelligence</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-btn active" id="nav-generate"  onclick="switchPage('generate')">Generate</button>
+    <button class="nav-btn"        id="nav-members"   onclick="switchPage('members')">Members</button>
+    <button class="nav-btn"        id="nav-groups"    onclick="switchPage('groups')">Departments</button>
+    <button class="nav-btn"        id="nav-history"   onclick="switchPage('history')">History</button>
+    <button class="nav-btn"        id="nav-settings"  onclick="switchPage('settings')">Settings</button>
+  </div>
+</nav>
+
+<!-- ── PAGE: GENERATE ── -->
+<div class="page active" id="page-generate">
+  <div class="left-panel">
+    <div class="panel-head"><div class="panel-label">New Meeting</div></div>
+    <div class="form-scroll">
+
+      <div class="row2">
+        <div class="field">
+          <label>Meeting ID</label>
+          <input type="text" id="meeting-title" placeholder="e.g. Sprint-12"/>
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="meeting-date"/>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Department Tag</label>
+          <select id="dept-tag-select">
+            <option value="">— None —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Summary Length</label>
+          <select id="max-length">
+            <option value="100">Brief</option>
+            <option value="150" selected>Standard</option>
+            <option value="220">Detailed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Attendees</label>
+        <div class="tag-wrap" id="attendee-area" onclick="document.getElementById('attendee-input').focus()">
+          <input type="text" class="tag-input-inner" id="attendee-input" placeholder="Name + Enter…"/>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Transcript or Notes</label>
+        <textarea id="transcript" placeholder="Paste speaker transcript or plain notes…
+
+Speaker format:
+John: Let's delay the release by one week.
+Rahul: I will complete documentation by Wednesday.
+Mike: The backend session issue might cause delays.
+
+Plain paragraph:
+The team agreed to delay the release. Rahul will complete documentation by Wednesday."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Extra Email Recipients</label>
+        <div class="email-row">
+          <input type="email" id="to-email-input" placeholder="email@company.com"/>
+          <button class="email-add-btn" onclick="addToEmail()">+</button>
+        </div>
+        <div class="tag-wrap" id="to-email-area" style="margin-top:0.4rem;min-height:32px"></div>
+      </div>
+
+      <!-- Send mode -->
+      <div class="send-mode-wrap">
+        <div class="send-mode-title">Send Email After Generate</div>
+        <div class="send-mode-opts">
+          <button class="smode-btn active" id="smode-none"   onclick="setSendMode('none')">None</button>
+          <button class="smode-btn"        id="smode-all"    onclick="setSendMode('all')">All Members</button>
+          <button class="smode-btn"        id="smode-select" onclick="setSendMode('select')">Select</button>
+          <button class="smode-btn"        id="smode-dept"   onclick="setSendMode('dept')">By Dept</button>
+        </div>
+        <div class="send-member-list" id="send-member-list" style="display:none"></div>
+        <div id="send-dept-pick" style="display:none;margin-top:.4rem">
+          <select id="send-dept-select" style="width:100%;background:var(--bg);border:1px solid var(--border);padding:0.4rem 0.6rem;font-family:'Syne Mono',monospace;font-size:0.62rem;color:var(--ink);outline:none;border-radius:3px">
+            <option value="">— Choose Department —</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Beam Width</label>
+        <select id="num-beams">
+          <option value="2">Fast (2)</option>
+          <option value="4" selected>Balanced (4)</option>
+          <option value="6">Quality (6)</option>
+        </select>
+      </div>
+
+    </div>
+    <button class="gen-btn" id="gen-btn" onclick="generate()">Generate MOM →</button>
+  </div>
+
+  <div class="right-panel">
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">◎</div>
+      <div class="empty-label" id="empty-label">Paste transcript<br/>and generate minutes</div>
+    </div>
+
+    <div class="loading-state" id="loading-state">
+      <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <div class="load-steps">
+        <div class="lstep" id="ls1"><div class="lstep-dot"></div>Normalising transcript…</div>
+        <div class="lstep" id="ls2"><div class="lstep-dot"></div>Generating summary…</div>
+        <div class="lstep" id="ls3"><div class="lstep-dot"></div>Extracting decisions…</div>
+        <div class="lstep" id="ls4"><div class="lstep-dot"></div>Identifying action items…</div>
+        <div class="lstep" id="ls5"><div class="lstep-dot"></div>Detecting risks…</div>
+        <div class="lstep" id="ls6"><div class="lstep-dot"></div>Cross-referencing history…</div>
+      </div>
+    </div>
+
+    <div id="results">
+
+      <!-- Work resolved score -->
+      <div class="score-bar" id="score-bar" style="display:none">
+        <div class="score-num" id="score-num">—</div>
+        <div class="score-meta">
+          <div class="score-lbl">Work Resolved Score</div>
+          <div class="score-track"><div class="score-fill" id="score-fill"></div></div>
+          <div class="score-detail" id="score-detail">—</div>
+        </div>
+      </div>
+
+      <!-- Confidence score -->
+      <div class="confidence-bar" id="confidence-bar" style="display:none">
+        <div class="conf-label">Confidence</div>
+        <div class="conf-badge" id="conf-badge">—</div>
+        <div class="conf-track-wrap">
+          <div class="conf-track"><div class="conf-fill" id="conf-fill"></div></div>
+          <div class="conf-score-num" id="conf-score-num"></div>
+        </div>
+      </div>
+
+      <!-- Warnings -->
+      <div class="warnings-banner" id="warnings-banner" style="display:none">
+        <div class="warnings-title">⚠ Action Item Warnings</div>
+        <div id="warnings-list"></div>
+      </div>
+
+      <div id="email-result-banner"></div>
+
+      <div class="pending-banner" id="pending-banner" style="display:none">
+        <div class="pending-title">⚠ Unresolved from Previous Meetings</div>
+        <div id="pending-list"></div>
+      </div>
+
+      <div class="sec" id="sec-summary">
+        <div class="sec-head open" onclick="toggleSec('summary')">
+          <div class="sec-head-left">
+            <span class="sec-icon">📋</span>
+            <span class="sec-title">Meeting Summary</span>
+            <span class="sec-count" id="cnt-summary">0</span>
+          </div>
+          <span class="sec-chev">▾</span>
+        </div>
+        <div class="sec-body open" id="body-summary"></div>
+      </div>
+
+      <div class="sec" id="sec-decisions">
+        <div class="sec-head open" onclick="toggleSec('decisions')">
+          <div class="sec-head-left">
+            <span class="sec-icon">⚖️</span>
+            <span class="sec-title">Decisions Made</span>
+            <span class="sec-count" id="cnt-decisions">0</span>
+          </div>
+          <span class="sec-chev">▾</span>
+        </div>
+        <div class="sec-body open" id="body-decisions"></div>
+      </div>
+
+      <div class="sec" id="sec-actions">
+        <div class="sec-head open" onclick="toggleSec('actions')">
+          <div class="sec-head-left">
+            <span class="sec-icon">✅</span>
+            <span class="sec-title">Action Items</span>
+            <span class="sec-count" id="cnt-actions">0</span>
+          </div>
+          <span class="sec-chev">▾</span>
+        </div>
+        <div class="sec-body open" id="body-actions"></div>
+      </div>
+
+      <div class="sec" id="sec-risks">
+        <div class="sec-head open" onclick="toggleSec('risks')">
+          <div class="sec-head-left">
+            <span class="sec-icon">⚠️</span>
+            <span class="sec-title">Risks & Open Questions</span>
+            <span class="sec-count" id="cnt-risks">0</span>
+          </div>
+          <span class="sec-chev">▾</span>
+        </div>
+        <div class="sec-body open" id="body-risks"></div>
+      </div>
+
+      <div class="export-row">
+        <button class="exp-btn primary" onclick="exportJSON()">↓ JSON</button>
+        <button class="exp-btn" onclick="copyMD(this)">⎘ Markdown</button>
+        <button class="exp-btn email-btn" onclick="sendEmailNow()" id="send-now-btn">✉ Send MOM Email</button>
+        <button class="exp-btn" onclick="resetAll()" style="flex:0.4;color:var(--muted)">↺</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAGE: MEMBERS ── -->
+<div class="page" id="page-members">
+  <div class="page-title">Team Members</div>
+  <div class="page-sub">Company Address Book — Auto-matched to Meeting Attendees</div>
+  <div class="member-form">
+    <div class="member-form-title">Add / Update Member</div>
+    <div class="member-form-grid">
+      <div class="field"><label>Full Name</label><input type="text" id="m-name" placeholder="Rahul Sharma"/></div>
+      <div class="field"><label>Email</label><input type="email" id="m-email" placeholder="rahul@company.com"/></div>
+      <div class="field"><label>Role</label><input type="text" id="m-role" placeholder="Backend Engineer"/></div>
+      <div class="field"><label>Company</label><input type="text" id="m-company" placeholder="Acme Corp"/></div>
+      <div class="field"><label>Department</label><input type="text" id="m-dept" placeholder="Engineering"/></div>
+      <button class="add-member-btn" onclick="addMember()">Add</button>
+    </div>
+  </div>
+  <div class="members-table-wrap">
+    <table class="members-tbl">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Company</th><th>Department</th><th></th></tr></thead>
+      <tbody id="members-tbody">
+        <tr><td colspan="6"><div class="empty-members">NO MEMBERS YET — ADD ABOVE</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── PAGE: GROUPS / DEPARTMENTS ── -->
+<div class="page" id="page-groups">
+  <div class="page-title">Departments</div>
+  <div class="page-sub">Organise Members into Groups for Targeted Email Dispatch</div>
+  <div class="group-form">
+    <div class="group-form-title">Create Department</div>
+    <div class="group-form-row">
+      <div class="field"><label>Name</label><input type="text" id="g-name" placeholder="Engineering"/></div>
+      <div class="field"><label>Description (optional)</label><input type="text" id="g-desc" placeholder="Backend & Frontend engineers"/></div>
+      <button class="add-group-btn" onclick="createGroup()">Create</button>
+    </div>
+  </div>
+  <div class="groups-list" id="groups-list">
+    <div class="groups-empty">NO DEPARTMENTS YET — CREATE ONE ABOVE</div>
+  </div>
+</div>
+
+<!-- ── PAGE: HISTORY ── -->
+<div class="page" id="page-history">
+  <div class="page-title">Meeting History</div>
+  <div class="page-sub">All Past MOMs — Click to Reload</div>
+  <div class="hist-actions">
+    <button class="hist-clear-btn" onclick="clearHistory()">Clear All History</button>
+  </div>
+  <div class="hist-grid" id="hist-grid">
+    <div class="hist-empty">NO HISTORY YET</div>
+  </div>
+</div>
+
+<!-- ── PAGE: SETTINGS ── -->
+<div class="page" id="page-settings">
+  <div class="page-title">Settings</div>
+  <div class="page-sub">API Configuration</div>
+  <div class="settings-section">
+    <div class="settings-title">API</div>
+    <div class="field">
+      <label>API Base URL</label>
+      <input type="text" id="s-api" placeholder="http://localhost:8000"/>
+    </div>
+    <div class="field" style="margin-top:0.8rem">
+      <label>API Key (optional)</label>
+      <input type="password" id="s-apikey" placeholder="Leave blank if not set"/>
+    </div>
+    <button class="save-settings-btn" onclick="saveApiSettings()">Save Settings</button>
+    <div class="settings-saved" id="settings-saved-msg">✓ Settings saved</div>
+    <button class="test-smtp-btn" onclick="testSmtp()">Test SMTP Connection</button>
+    <div class="smtp-test-result" id="smtp-test-result"></div>
+    <div class="smtp-note" style="margin-top:0.8rem">
+      💡 SMTP credentials are configured in your <strong>.env</strong> file on the server.<br/><br/>
+      The API Key here authenticates manual "Send MOM Email" requests. Set the same value as <strong>API_KEY</strong> in your .env file.
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────
+let API             = localStorage.getItem('api_url') || 'http://localhost:8000';
+let API_KEY         = localStorage.getItem('api_key') || '';
+let attendees       = [];
+let toEmails        = [];
+let sendMode        = 'none';
+let selectedMembers = new Set();
+let lastResult      = null;
+let sessionIndex    = null;
+
+// ── Toast ──────────────────────────────────────────────────────────
+let _toastTimer = null;
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = 'toast on ' + type;
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('on'), 3200);
+}
+
+// ── Page switching ─────────────────────────────────────────────────
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-'  + name).classList.add('active');
+  if (name === 'members')  loadMembers();
+  if (name === 'groups')   loadGroups();
+  if (name === 'history')  loadHistoryPage();
+  if (name === 'settings') loadSettings();
+}
+
+// ── Attendees tag input ────────────────────────────────────────────
+document.getElementById('attendee-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && this.value.trim()) {
+    e.preventDefault();
+    addAttendee(this.value.trim());
+    this.value = '';
+  }
+  if (e.key === 'Backspace' && !this.value && attendees.length) {
+    attendees.pop();
+    renderAttendees();
+  }
+});
+
+function addAttendee(n) {
+  if (!attendees.includes(n)) { attendees.push(n); renderAttendees(); }
+}
+
+function renderAttendees() {
+  const area  = document.getElementById('attendee-area');
+  const input = document.getElementById('attendee-input');
+  area.innerHTML = '';
+  attendees.forEach((t, idx) => {
+    const c = document.createElement('div');
+    c.className = 'tag';
+    c.innerHTML = t + '<span class="tag-x" onclick="attendees.splice(' + idx + ',1);renderAttendees()">×</span>';
+    area.appendChild(c);
+  });
+  area.appendChild(input);
+}
+
+// ── To Emails ──────────────────────────────────────────────────────
+function addToEmail(addr) {
+  const val = addr || document.getElementById('to-email-input').value.trim();
+  if (val && val.includes('@') && !toEmails.includes(val)) {
+    toEmails.push(val);
+    renderToEmails();
+    if (!addr) document.getElementById('to-email-input').value = '';
+  }
+}
+
+document.getElementById('to-email-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); addToEmail(); }
+});
+
+function renderToEmails() {
+  const area = document.getElementById('to-email-area');
+  if (!toEmails.length) {
+    area.innerHTML = '<span style="font-family:\'Syne Mono\',monospace;font-size:0.62rem;color:var(--muted);padding:0.1rem 0.2rem">Extra addresses (optional)</span>';
+    return;
+  }
+  area.innerHTML = toEmails.map((e, i) =>
+    '<div class="tag">' + e + '<span class="tag-x" onclick="toEmails.splice(' + i + ',1);renderToEmails()">×</span></div>'
+  ).join('');
+}
+
+function syncEmailsFromMembers() {
+  const members = JSON.parse(localStorage.getItem('cached_members') || '[]');
+  attendees.forEach(name => {
+    const match = members.find(m => m.name.toLowerCase() === name.toLowerCase());
+    if (match && match.email && !toEmails.includes(match.email)) addToEmail(match.email);
+  });
+}
+
+// ── Send mode ──────────────────────────────────────────────────────
+function setSendMode(mode) {
+  sendMode = mode;
+  ['none','all','select','dept'].forEach(m =>
+    document.getElementById('smode-' + m).classList.toggle('active', m === mode)
+  );
+  document.getElementById('send-member-list').style.display = mode === 'select' ? 'flex' : 'none';
+  document.getElementById('send-dept-pick').style.display   = mode === 'dept'   ? 'block' : 'none';
+  if (mode === 'select') renderSendMemberList();
+}
+
+function renderSendMemberList() {
+  const el = document.getElementById('send-member-list');
+  const members = JSON.parse(localStorage.getItem('cached_members') || '[]');
+  if (!members.length) {
+    el.innerHTML = '<div style="font-size:.58rem;color:var(--muted);font-family:\'Syne Mono\',monospace;padding:.2rem">No members added yet</div>';
+    return;
+  }
+  el.innerHTML = members.map(function(m) {
+    const chk = selectedMembers.has(m.name) ? 'checked' : '';
+    return '<div class="sm-item">' +
+      '<input type="checkbox" id="smsel-' + m.name + '" ' + chk +
+      ' onchange="selectedMembers[this.checked?\'add\':\'delete\'](\''+m.name+'\')" />' +
+      '<label for="smsel-' + m.name + '" style="cursor:pointer;flex:1">' + m.name + '</label>' +
+      '<span style="font-family:\'Syne Mono\',monospace;font-size:.54rem;color:var(--muted)">' + m.email + '</span>' +
+      '</div>';
+  }).join('');
+}
+
+// ── Section toggle ─────────────────────────────────────────────────
+function toggleSec(id) {
+  document.querySelector('#sec-' + id + ' .sec-head').classList.toggle('open');
+  document.getElementById('body-' + id).classList.toggle('open');
+}
+
+// ── Loading steps ──────────────────────────────────────────────────
+function runSteps(cb) {
+  const ids = ['ls1','ls2','ls3','ls4','ls5','ls6'];
+  let i = 0;
+  function next() {
+    if (i > 0) {
+      document.getElementById(ids[i-1]).classList.remove('on');
+      document.getElementById(ids[i-1]).classList.add('done');
+    }
+    if (i < ids.length) {
+      document.getElementById(ids[i]).classList.add('on');
+      i++;
+      setTimeout(next, 350 + Math.random() * 200);
+    } else {
+      setTimeout(cb, 200);
+    }
+  }
+  next();
+}
+
+// ── Generate ───────────────────────────────────────────────────────
+async function generate() {
+  const text = document.getElementById('transcript').value.trim();
+  if (!text) { document.getElementById('transcript').focus(); return; }
+
+  const deptTag  = document.getElementById('dept-tag-select').value || '';
+  const sendDept = sendMode === 'dept' ? (document.getElementById('send-dept-select').value || '') : '';
+
+  const genBtn = document.getElementById('gen-btn');
+  genBtn.disabled    = true;
+  genBtn.textContent = 'Generating…';
+
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('results').classList.remove('on');
+  document.getElementById('loading-state').classList.add('on');
+  ['ls1','ls2','ls3','ls4','ls5','ls6'].forEach(s =>
+    document.getElementById(s).classList.remove('on','done')
+  );
+
+  runSteps(async () => {
+    try {
+      const res = await fetch(API + '/generate', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transcript: text,
+          meeting_id: document.getElementById('meeting-title').value || 'Meeting',
+          date:       document.getElementById('meeting-date').value  || '',
+          attendees:  attendees,
+          emails:     toEmails,
+          send_email: sendMode === 'all',
+          send_to:    sendMode === 'select' ? [...selectedMembers] : [],
+          send_dept:  sendDept,
+          department: deptTag,
+          max_length: parseInt(document.getElementById('max-length').value),
+          num_beams:  parseInt(document.getElementById('num-beams').value),
+        }),
+        signal: AbortSignal.timeout(120000)
+      });
+
+      if (!res.ok) {
+        const e = await res.json();
+        throw new Error(e.detail || 'API error');
+      }
+
+      const data   = await res.json();
+      lastResult   = data;
+      sessionIndex = data.session_index;
+
+      document.getElementById('loading-state').classList.remove('on');
+      render(data);
+      document.getElementById('results').classList.add('on');
+
+    } catch(err) {
+      document.getElementById('loading-state').classList.remove('on');
+      document.getElementById('empty-state').style.display = 'flex';
+      document.getElementById('empty-label').textContent = '⚠ ' + err.message;
+      toast('Generation failed: ' + err.message, 'err');
+    } finally {
+      genBtn.disabled    = false;
+      genBtn.textContent = 'Generate MOM →';
+    }
+  });
+}
+
+// ── Render results ─────────────────────────────────────────────────
+function render(data) {
+  const summary   = data.meeting_summary      || [];
+  const decisions = data.decisions            || [];
+  const actions   = data.action_items         || [];
+  const risks     = data.risks_open_questions || [];
+  const res       = data.resolution           || {};
+  const pending   = data.pending_from_history || [];
+  const warnings  = data.warnings             || [];
+  const emailRes  = data.email_result;
+  const conf      = data.confidence       || null;
+  const confScore = data.confidence_score || null;
+
+  // Work Resolved Score
+  if (res.score !== null && res.score !== undefined) {
+    document.getElementById('score-bar').style.display = 'flex';
+    document.getElementById('score-num').textContent   = res.score + '%';
+    document.getElementById('score-detail').textContent =
+      res.resolved + ' resolved · ' + (res.total - res.resolved) + ' pending · ' + res.overdue + ' overdue';
+    setTimeout(() => document.getElementById('score-fill').style.width = res.score + '%', 50);
+  } else {
+    document.getElementById('score-bar').style.display = 'none';
+  }
+
+  // Confidence Score
+  if (conf) {
+    const confBar   = document.getElementById('confidence-bar');
+    const confBadge = document.getElementById('conf-badge');
+    const confFill  = document.getElementById('conf-fill');
+    const confNum   = document.getElementById('conf-score-num');
+    confBar.style.display = 'flex';
+    confBadge.textContent = conf.charAt(0).toUpperCase() + conf.slice(1);
+    confBadge.className   = 'conf-badge ' + conf;
+    confFill.className    = 'conf-fill ' + conf;
+    if (confScore !== null) {
+      const pct = Math.round(confScore * 100);
+      setTimeout(() => confFill.style.width = pct + '%', 50);
+      confNum.textContent = pct + '% confidence score';
+    }
+  } else {
+    document.getElementById('confidence-bar').style.display = 'none';
+  }
+
+  // Warnings
+  const wb = document.getElementById('warnings-banner');
+  if (warnings.length) {
+    wb.style.display = 'block';
+    document.getElementById('warnings-list').innerHTML =
+      warnings.map(w => '<div class="warning-item">' + w + '</div>').join('');
+  } else {
+    wb.style.display = 'none';
+  }
+
+  // Email result banner
+  renderEmailBanner(emailRes);
+
+  // Pending from history
+  const pb = document.getElementById('pending-banner');
+  if (pending.length) {
+    pb.style.display = 'block';
+    document.getElementById('pending-list').innerHTML = pending.map(p =>
+      '<div class="pending-item">' +
+      (p.overdue ? '<span class="overdue-badge">OVERDUE</span>' : '') +
+      '<span>' + p.task + (p.owner ? ' <span style="color:var(--muted);font-size:0.75rem">— ' + p.owner + '</span>' : '') + '</span>' +
+      '</div>'
+    ).join('');
+  } else {
+    pb.style.display = 'none';
+  }
+
+  // Summary
+  document.getElementById('cnt-summary').textContent = summary.length;
+  document.getElementById('body-summary').innerHTML  = summary.length
+    ? '<ul class="sum-list">' + summary.map((s, i) =>
+        '<li class="sum-item"><span class="sum-num">' + String(i+1).padStart(2,'0') + '</span><span>' + s + '</span></li>'
+      ).join('') + '</ul>'
+    : '<p style="font-size:0.8rem;color:var(--muted)">No summary generated.</p>';
+
+  // Decisions
+  document.getElementById('cnt-decisions').textContent = decisions.length;
+  document.getElementById('body-decisions').innerHTML  = decisions.length
+    ? decisions.map((d, i) =>
+        '<div class="dec-item">' +
+        '<div class="dec-idx">' + String(i+1).padStart(2,'0') + '</div>' +
+        '<div class="dec-text">' + d.text + '</div>' +
+        (d.speaker ? '<div class="dec-spk">' + d.speaker + '</div>' : '') +
+        '</div>'
+      ).join('')
+    : '<p style="font-size:0.8rem;color:var(--muted)">No decisions detected.</p>';
+
+  // Action Items
+  document.getElementById('cnt-actions').textContent = actions.length;
+  if (actions.length) {
+    document.getElementById('body-actions').innerHTML =
+      '<table class="act-tbl">' +
+      '<thead><tr><th>Task</th><th>Owner</th><th>Due</th><th>Status</th><th></th><th></th></tr></thead>' +
+      '<tbody>' + actions.map((a, idx) => {
+        const iso     = a.due_date || null;
+        const dispDue = iso
+          ? new Date(iso + 'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})
+          : 'TBD';
+        const calUrl  = iso
+          ? 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
+            encodeURIComponent(a.task) + '&dates=' + iso.replace(/-/g,'') + '/' + iso.replace(/-/g,'')
+          : null;
+        const st = a.status || 'Pending';
+        return '<tr>' +
+          '<td>' + a.task + '</td>' +
+          '<td><span class="owner-tag ' + (a.owner ? '' : 'none') + '">' + (a.owner || 'TBD') + '</span></td>' +
+          '<td><span class="due-tag ' + (iso ? '' : 'tbd') + '">' + dispDue + '</span></td>' +
+          '<td><span class="status-tag ' + (st === 'Resolved' ? 'resolved' : 'pending') + '" id="st-' + idx + '">' + st + '</span></td>' +
+          '<td>' + (calUrl ? '<a class="cal-btn" href="' + calUrl + '" target="_blank">+ Cal</a>' : '') + '</td>' +
+          '<td><button class="resolve-btn ' + (st === 'Resolved' ? 'done' : '') + '" id="rbtn-' + idx + '"' +
+          ' onclick="markResolved(' + idx + ', this)"' + (st === 'Resolved' ? ' disabled' : '') + '>✓ Done</button></td>' +
+          '</tr>';
+      }).join('') + '</tbody></table>';
+  } else {
+    document.getElementById('body-actions').innerHTML = '<p style="font-size:0.8rem;color:var(--muted)">No action items detected.</p>';
+  }
+
+  // Risks
+  document.getElementById('cnt-risks').textContent = risks.length;
+  document.getElementById('body-risks').innerHTML  = risks.length
+    ? risks.map(r =>
+        '<div class="risk-item"><span class="risk-badge">' + (r.type || 'Risk') + '</span><span>' + r.text + '</span></div>'
+      ).join('')
+    : '<p style="font-size:0.8rem;color:var(--muted)">No risks detected.</p>';
+}
+
+// ── Email banner helper ────────────────────────────────────────────
+function renderEmailBanner(emailRes) {
+  const erb = document.getElementById('email-result-banner');
+  if (!emailRes) { erb.innerHTML = ''; return; }
+  if (emailRes.status === 'ok') {
+    const count = (emailRes.sent || []).length;
+    erb.innerHTML = '<div class="email-result ok">✓ Email sent to ' + count + ' recipient' + (count !== 1 ? 's' : '') + '</div>';
+  } else if (emailRes.status === 'skipped') {
+    erb.innerHTML = '<div class="email-result skip">ℹ ' + (emailRes.reason || 'SMTP not configured on server') + '</div>';
+  } else {
+    erb.innerHTML = '<div class="email-result err">✗ Email failed: ' + (emailRes.reason || 'unknown error') + '</div>';
+  }
+}
+
+// ── Mark resolved ──────────────────────────────────────────────────
+async function markResolved(idx, btn) {
+  if (!btn || btn.classList.contains('done') || sessionIndex === null) return;
+  try {
+    await fetch(API + '/mark_resolved', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ session_index: sessionIndex, action_index: idx })
+    });
+  } catch(e) { console.error(e); }
+  btn.classList.add('done');
+  btn.textContent = '✓ Resolved';
+  btn.disabled    = true;
+  const stTag = document.getElementById('st-' + idx);
+  if (stTag) { stTag.textContent = 'Resolved'; stTag.className = 'status-tag resolved'; }
+}
+
+// ── Send email now (manual) ────────────────────────────────────────
+async function sendEmailNow() {
+  if (sessionIndex === null) { toast('Generate a MOM first', 'err'); return; }
+  const sendDept = document.getElementById('send-dept-select').value || '';
+  if (sendMode === 'none' && !toEmails.length) {
+    toast('No recipients — choose a send mode or add extra emails', 'err');
+    return;
+  }
+
+  const btn = document.getElementById('send-now-btn');
+  btn.textContent = '⏳ Sending…';
+  btn.disabled    = true;
+
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (API_KEY) headers['x-api-key'] = API_KEY;
+
+    const res = await fetch(API + '/send_email', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        session_index: sessionIndex,
+        to_emails:     toEmails,
+        send_all:      sendMode === 'all',
+        send_to_names: sendMode === 'select' ? [...selectedMembers] : [],
+        send_dept:     sendMode === 'dept' ? sendDept : '',
+      })
+    });
+    const data   = await res.json();
+    const detail = data.detail || {};
+
+    if (res.ok && (detail.status === 'ok' || data.status === 'Email sent successfully')) {
+      const count = (detail.sent || []).length;
+      renderEmailBanner({ status: 'ok', sent: detail.sent || [] });
+      toast('✓ Email sent to ' + count + ' recipient' + (count !== 1 ? 's' : ''), 'ok');
+    } else if (detail.status === 'skipped') {
+      renderEmailBanner({ status: 'skipped', reason: detail.reason });
+      toast('SMTP not configured on server', 'err');
+    } else if (res.status === 401) {
+      toast('Unauthorized — check API Key in Settings', 'err');
+    } else {
+      const reason = detail.reason || data.detail || 'Unknown error';
+      renderEmailBanner({ status: 'error', reason });
+      toast('Email failed: ' + reason, 'err');
+    }
+  } catch(e) {
+    renderEmailBanner({ status: 'error', reason: e.message });
+    toast('Email failed: ' + e.message, 'err');
+  }
+
+  btn.textContent = '✉ Send MOM Email';
+  btn.disabled    = false;
+}
+
+// ── Export ─────────────────────────────────────────────────────────
+function exportJSON() {
+  if (!lastResult) return;
+  const a  = document.createElement('a');
+  a.href   = URL.createObjectURL(new Blob([JSON.stringify(lastResult, null, 2)], {type:'application/json'}));
+  a.download = (lastResult.meeting_id || 'mom') + '.json';
+  a.click();
+}
+
+function copyMD(btn) {
+  if (!lastResult) return;
+  const r   = lastResult;
+  const sum = (r.meeting_summary || []).map((s, i) => (i+1) + '. ' + s).join('\n');
+  const dec = (r.decisions || []).map((d, i) => (i+1) + '. ' + d.text).join('\n');
+  const act = (r.action_items || []).map(a =>
+    '| ' + a.task + ' | ' + (a.owner||'TBD') + ' | ' + (a.due_date||'TBD') + ' | ' + (a.status||'Pending') + ' |'
+  ).join('\n');
+  const ris = (r.risks_open_questions || []).map(rx => '- ⚠ ' + rx.text).join('\n');
+  const confLine = r.confidence ? ('**Confidence:** ' + r.confidence + ' (' + Math.round((r.confidence_score||0)*100) + '%)') : '';
+  const md = '# ' + (r.meeting_id||'Meeting') + ' — MOM\n' +
+    '**Date:** ' + (r.date||'—') + ' | **Attendees:** ' + ((r.attendees||[]).join(', ')||'—') +
+    (confLine ? '\n' + confLine : '') +
+    '\n\n## Summary\n' + (sum||'—') +
+    '\n\n## Decisions\n' + (dec||'—') +
+    '\n\n## Action Items\n| Task | Owner | Due | Status |\n|---|---|---|---|\n' + (act||'—') +
+    '\n\n## Risks\n' + (ris||'—');
+  navigator.clipboard.writeText(md).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+
+// ── Reset ──────────────────────────────────────────────────────────
+function resetAll() {
+  document.getElementById('transcript').value    = '';
+  document.getElementById('meeting-title').value = '';
+  document.getElementById('meeting-date').value  = new Date().toISOString().split('T')[0];
+  attendees    = []; renderAttendees();
+  toEmails     = []; renderToEmails();
+  selectedMembers.clear();
+  setSendMode('none');
+  lastResult   = null;
+  sessionIndex = null;
+  document.getElementById('results').classList.remove('on');
+  document.getElementById('loading-state').classList.remove('on');
+  document.getElementById('empty-state').style.display = 'flex';
+  document.getElementById('empty-label').textContent   = 'Paste transcript\nand generate minutes';
+  document.getElementById('email-result-banner').innerHTML = '';
+  document.getElementById('score-fill').style.width    = '0%';
+  document.getElementById('conf-fill').style.width     = '0%';
+  document.getElementById('score-bar').style.display      = 'none';
+  document.getElementById('confidence-bar').style.display = 'none';
+  document.getElementById('warnings-banner').style.display = 'none';
+  document.getElementById('pending-banner').style.display  = 'none';
+}
+
+// ── MEMBERS ───────────────────────────────────────────────────────
+async function loadMembers() {
+  try {
+    const res  = await fetch(API + '/members');
+    if (!res.ok) throw new Error('API unreachable');
+    const data = await res.json();
+    localStorage.setItem('cached_members', JSON.stringify(data));
+    renderMembersTable(data);
+    populateDeptDropdowns(JSON.parse(localStorage.getItem('cached_groups') || '[]'));
+  } catch(e) {
+    document.getElementById('members-tbody').innerHTML =
+      '<tr><td colspan="6"><div class="empty-members">COULD NOT LOAD — ' + e.message + '</div></td></tr>';
+  }
+}
+
+function renderMembersTable(members) {
+  const tb = document.getElementById('members-tbody');
+  if (!members.length) {
+    tb.innerHTML = '<tr><td colspan="6"><div class="empty-members">NO MEMBERS YET — ADD ABOVE</div></td></tr>';
+    return;
+  }
+  tb.innerHTML = members.map(m =>
+    '<tr>' +
+    '<td><strong>' + m.name + '</strong></td>' +
+    '<td style="font-family:\'Syne Mono\',monospace;font-size:0.75rem">' + m.email + '</td>' +
+    '<td style="color:var(--muted);font-size:0.8rem">' + (m.role||'—') + '</td>' +
+    '<td style="color:var(--muted);font-size:0.8rem">' + (m.company||'—') + '</td>' +
+    '<td style="color:var(--muted);font-size:0.8rem">' + (m.department||'—') + '</td>' +
+    '<td><button class="del-btn" onclick="deleteMember(\'' + m.name.replace(/'/g,"\\'") + '\')">✕</button></td>' +
+    '</tr>'
+  ).join('');
+}
+
+async function addMember() {
+  const name = document.getElementById('m-name').value.trim();
+  const email= document.getElementById('m-email').value.trim();
+  const role = document.getElementById('m-role').value.trim();
+  const company = document.getElementById('m-company').value.trim();
+  const department = document.getElementById('m-dept').value.trim();
+  if (!name || !email) { toast('Name and Email are required', 'err'); return; }
+  try {
+    const res = await fetch(API + '/members', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ name, email, role, company, department })
+    });
+    if (!res.ok) throw new Error('Failed');
+    ['m-name','m-email','m-role','m-company','m-dept'].forEach(id =>
+      document.getElementById(id).value = ''
+    );
+    toast('Member added', 'ok');
+    loadMembers();
+  } catch(e) { toast('Failed to add member: ' + e.message, 'err'); }
+}
+
+async function deleteMember(name) {
+  if (!confirm('Remove ' + name + '?')) return;
+  await fetch(API + '/members/' + encodeURIComponent(name), { method: 'DELETE' });
+  toast('Member removed', 'ok');
+  loadMembers();
+}
+
+// ── GROUPS / DEPARTMENTS ──────────────────────────────────────────
+function populateDeptDropdowns(groups) {
+  const members = JSON.parse(localStorage.getItem('cached_members') || '[]');
+  const fromGroups  = groups.map(g => g.name);
+  const fromMembers = members.map(m => m.department).filter(Boolean);
+  const depts = [...new Set([...fromGroups, ...fromMembers])];
+
+  // Department tag for MOM
+  const tagSel = document.getElementById('dept-tag-select');
+  if (tagSel) {
+    tagSel.innerHTML = '<option value="">— None —</option>' +
+      depts.map(d => '<option value="' + d + '">' + d + '</option>').join('');
+  }
+
+  // Send-by-dept selector
+  const sendSel = document.getElementById('send-dept-select');
+  if (sendSel) {
+    const cur = sendSel.value;
+    sendSel.innerHTML = '<option value="">— Choose Department —</option>' +
+      depts.map(d => '<option value="' + d + '"' + (d === cur ? ' selected' : '') + '>' + d + '</option>').join('');
+  }
+}
+
+async function loadGroups() {
+  try {
+    const res  = await fetch(API + '/groups');
+    if (!res.ok) throw new Error('API unreachable');
+    const data = await res.json();
+    localStorage.setItem('cached_groups', JSON.stringify(data));
+    populateDeptDropdowns(data);
+    renderGroupsList(data);
+  } catch(e) {
+    const el = document.getElementById('groups-list');
+    if (el) el.innerHTML = '<div class="groups-empty">COULD NOT LOAD — ' + e.message + '</div>';
+  }
+}
+
+function renderGroupsList(groups) {
+  const el = document.getElementById('groups-list');
+  if (!el) return;
+  if (!groups.length) {
+    el.innerHTML = '<div class="groups-empty">NO DEPARTMENTS YET — CREATE ONE ABOVE</div>';
+    return;
+  }
+  const members = JSON.parse(localStorage.getItem('cached_members') || '[]');
+  el.innerHTML = groups.map(function(g) {
+    const available = members.filter(m => !(g.members||[]).includes(m.name));
+    const chips = (g.members||[]).length
+      ? (g.members||[]).map(mn =>
+          '<div class="group-member-chip">' + mn +
+          '<span class="chip-remove" onclick="removeMemberFromGroup(\'' + g.name.replace(/'/g,"\\'") + '\',\'' + mn.replace(/'/g,"\\'") + '\')">×</span>' +
+          '</div>'
+        ).join('')
+      : '<span style="font-family:\'Syne Mono\',monospace;font-size:.58rem;color:var(--muted)">No members yet</span>';
+    const opts = available.map(m =>
+      '<option value="' + m.name + '">' + m.name + '</option>'
+    ).join('');
+    return '<div class="group-card">' +
+      '<div class="group-card-head">' +
+      '<div><div class="group-name">' + g.name + '</div>' +
+      (g.description ? '<div class="group-desc">' + g.description + '</div>' : '') +
+      '</div>' +
+      '<button class="del-btn" onclick="deleteGroup(\'' + g.name.replace(/'/g,"\\'") + '\')">Delete</button>' +
+      '</div>' +
+      '<div class="group-members">' + chips + '</div>' +
+      '<div class="group-add-member">' +
+      '<select id="gadd-' + g.name.replace(/\s/g,'_') + '">' +
+      '<option value="">— Add member —</option>' + opts +
+      '</select>' +
+      '<button onclick="addMemberToGroup(\'' + g.name.replace(/'/g,"\\'") + '\')">Add</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+async function createGroup() {
+  const name = document.getElementById('g-name').value.trim();
+  const desc = document.getElementById('g-desc').value.trim();
+  if (!name) { toast('Department name required', 'err'); return; }
+  await fetch(API + '/groups', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name, description: desc, members: [] })
+  });
+  document.getElementById('g-name').value = '';
+  document.getElementById('g-desc').value = '';
+  toast('Department "' + name + '" created', 'ok');
+  loadGroups();
+}
+
+async function deleteGroup(name) {
+  if (!confirm('Delete department "' + name + '"?')) return;
+  await fetch(API + '/groups/' + encodeURIComponent(name), { method: 'DELETE' });
+  toast('Department deleted', 'ok');
+  loadGroups();
+}
+
+async function addMemberToGroup(groupName) {
+  const selId = 'gadd-' + groupName.replace(/\s/g,'_');
+  const sel   = document.getElementById(selId);
+  if (!sel || !sel.value) return;
+  await fetch(API + '/groups/' + encodeURIComponent(groupName) + '/add_member/' + encodeURIComponent(sel.value), { method: 'POST' });
+  toast(sel.value + ' added to ' + groupName, 'ok');
+  loadGroups();
+}
+
+async function removeMemberFromGroup(groupName, memberName) {
+  await fetch(API + '/groups/' + encodeURIComponent(groupName) + '/remove_member/' + encodeURIComponent(memberName), { method: 'DELETE' });
+  toast(memberName + ' removed', 'ok');
+  loadGroups();
+}
+
+// ── HISTORY ───────────────────────────────────────────────────────
+async function loadHistoryPage() {
+  try {
+    const res  = await fetch(API + '/history');
+    if (!res.ok) throw new Error('API unreachable');
+    const data = await res.json();
+    const grid = document.getElementById('hist-grid');
+    if (!data.length) { grid.innerHTML = '<div class="hist-empty">NO HISTORY YET</div>'; return; }
+    grid.innerHTML = [...data].reverse().map((s, ri) => {
+      const i    = data.length - 1 - ri;
+      const conf = s.confidence || null;
+      return '<div class="hist-card" onclick="loadSession(' + i + ')">' +
+        '<div class="hist-card-title">' + (s.meeting_id||'Untitled') + '</div>' +
+        '<div class="hist-card-meta">' +
+        '<span>' + (s.date||'—') + '</span>' +
+        (s.department ? '<span>' + s.department + '</span>' : '') +
+        '</div>' +
+        '<div class="hist-card-stats">' +
+        '<span class="hist-stat">' + (s.decisions||[]).length + ' decisions</span>' +
+        '<span class="hist-stat">' + (s.action_items||[]).length + ' actions</span>' +
+        '<span class="hist-stat">' + (s.risks_open_questions||[]).length + ' risks</span>' +
+        (conf ? '<span class="hist-conf ' + conf + '">' + conf + '</span>' : '') +
+        '</div></div>';
+    }).join('');
+  } catch(e) {
+    document.getElementById('hist-grid').innerHTML = '<div class="hist-empty">COULD NOT LOAD — ' + e.message + '</div>';
+  }
+}
+
+async function loadSession(index) {
+  try {
+    const res  = await fetch(API + '/history');
+    const data = await res.json();
+    const s    = data[index];
+    if (!s) return;
+    lastResult   = s;
+    sessionIndex = index;
+    switchPage('generate');
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('loading-state').classList.remove('on');
+    render({ ...s, resolution: null, pending_from_history: [], warnings: [] });
+    document.getElementById('results').classList.add('on');
+  } catch(e) { toast('Could not load session: ' + e.message, 'err'); }
+}
+
+async function clearHistory() {
+  if (!confirm('Clear all meeting history?')) return;
+  await fetch(API + '/history', { method: 'DELETE' });
+  sessionIndex = null;
+  loadHistoryPage();
+  toast('History cleared', 'ok');
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────────
+function loadSettings() {
+  document.getElementById('s-api').value    = localStorage.getItem('api_url') || 'http://localhost:8000';
+  document.getElementById('s-apikey').value = localStorage.getItem('api_key') || '';
+}
+
+function saveApiSettings() {
+  const url = document.getElementById('s-api').value.trim().replace(/\/$/, '');
+  const key = document.getElementById('s-apikey').value.trim();
+  localStorage.setItem('api_url', url);
+  localStorage.setItem('api_key', key);
+  API     = url;
+  API_KEY = key;
+  const msg = document.getElementById('settings-saved-msg');
+  msg.classList.add('on');
+  setTimeout(() => msg.classList.remove('on'), 2000);
+  toast('Settings saved', 'ok');
+}
+
+async function testSmtp() {
+  const el  = document.getElementById('smtp-test-result');
+  el.className   = '';
+  el.style.display = 'block';
+  el.textContent = 'Testing…';
+  try {
+    const res  = await fetch(API + '/health');
+    const data = await res.json();
+    const smtp = data.smtp || {};
+    if (smtp.status === 'ok') {
+      el.className   = 'smtp-test-result ok';
+      el.textContent = '✓ SMTP OK — authenticated as ' + smtp.user;
+    } else {
+      el.className   = 'smtp-test-result err';
+      el.textContent = '✗ SMTP error: ' + (smtp.reason || 'unknown');
+    }
+  } catch(e) {
+    el.className   = 'smtp-test-result err';
+    el.textContent = '✗ Could not reach API: ' + e.message;
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+document.getElementById('meeting-date').value = new Date().toISOString().split('T')[0];
+renderToEmails();
+
+document.getElementById('transcript').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.ctrlKey) generate();
+});
+
+// Pre-load members and groups cache on startup
+fetch(API + '/members').then(r => r.json()).then(data => {
+  localStorage.setItem('cached_members', JSON.stringify(data));
+  return fetch(API + '/groups');
+}).then(r => r.json()).then(groups => {
+  localStorage.setItem('cached_groups', JSON.stringify(groups));
+  populateDeptDropdowns(groups);
+}).catch(() => {});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.lock
+mom_history.json
+members.json
+groups.json
+*.DS_Store
+mom_streamlit_model/
+mom_streamlit_model/
+mom_streamlit_model/
+.venv/
+*.DS_Store
