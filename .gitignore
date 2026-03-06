@@ -13,3 +13,7 @@ mom_streamlit_model/
 mom_streamlit_model/
 .venv/
 *.DS_Store
+mom_streamlit_model/
+.venv/
+__pycache__/
+*.DS_Store
